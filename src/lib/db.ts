@@ -42,7 +42,7 @@ export async function query<T = mysql.RowDataPacket>(
   sql: string,
   params?: unknown[]
 ): Promise<T[]> {
-  const [rows] = await pool.execute<mysql.RowDataPacket[]>(sql, params)
+  const [rows] = await pool.execute<mysql.RowDataPacket[]>(sql, params as any)
   return rows as T[]
 }
 
@@ -53,7 +53,7 @@ export async function execute(
   sql: string,
   params?: unknown[]
 ): Promise<mysql.ResultSetHeader> {
-  const [result] = await pool.execute<mysql.ResultSetHeader>(sql, params)
+  const [result] = await pool.execute<mysql.ResultSetHeader>(sql, params as any)
   return result
 }
 
