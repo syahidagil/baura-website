@@ -1,7 +1,8 @@
 'use client'
 
 import Link from 'next/link'
-import { Thermometer, Globe2, Clock, ShieldCheck, Truck, Leaf, ArrowRight } from 'lucide-react'
+import { Thermometer, Globe2, Clock, ShieldCheck, Truck, Leaf, ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react'
+import { useState, useRef, useEffect } from 'react'
 
 const features = [
   {
@@ -194,6 +195,40 @@ const testimonials = [
 ]
 
 export function TestimonialsSection() {
+  const [currentSlide, setCurrentSlide] = useState(0)
+  const [touchStart, setTouchStart] = useState(0)
+  const [touchEnd, setTouchEnd] = useState(0)
+  const carouselRef = useRef<HTMLDivElement>(null)
+
+  const handleTouchStart = (e: React.TouchEvent) => {
+    setTouchStart(e.targetTouches[0].clientX)
+  }
+
+  const handleTouchEnd = (e: React.TouchEvent) => {
+    setTouchEnd(e.changedTouches[0].clientX)
+    handleSwipe()
+  }
+
+  const handleSwipe = () => {
+    if (touchStart - touchEnd > 50) {
+      // Swipe left - go to next slide
+      setCurrentSlide((prev) => (prev + 1) % testimonials.length)
+    }
+
+    if (touchEnd - touchStart > 50) {
+      // Swipe right - go to previous slide
+      setCurrentSlide((prev) => (prev - 1 + testimonials.length) % testimonials.length)
+    }
+  }
+
+  const handlePrev = () => {
+    setCurrentSlide((prev) => (prev - 1 + testimonials.length) % testimonials.length)
+  }
+
+  const handleNext = () => {
+    setCurrentSlide((prev) => (prev + 1) % testimonials.length)
+  }
+
   return (
     <section className="section-mobile bg-ocean-50/30">
       <div className="container-custom">
@@ -203,7 +238,99 @@ export function TestimonialsSection() {
           <div className="divider mx-auto" />
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6">
+        {/* Mobile Carousel */}
+        <div className="md:hidden">
+          <div
+            ref={carouselRef}
+            onTouchStart={handleTouchStart}
+            onTouchEnd={handleTouchEnd}
+            className="overflow-hidden"
+          >
+            <div
+              className="flex transition-transform duration-300 ease-out"
+              style={{
+                transform: `translateX(-${currentSlide * 100}%)`,
+              }}
+            >
+              {testimonials.map((t, i) => (
+                <div
+                  key={i}
+                  className="w-full flex-shrink-0 px-4"
+                >
+                  <div className="card p-6 h-full bg-white">
+                    {/* Stars */}
+                    <div className="flex gap-1 mb-4">
+                      {[...Array(t.rating)].map((_, s) => (
+                        <span key={s} className="text-sand-400 text-lg">★</span>
+                      ))}
+                    </div>
+                    <p className="text-ocean-600 text-sm leading-relaxed mb-6 italic min-h-16">
+                      &ldquo;{t.content}&rdquo;
+                    </p>
+                    <div className="flex items-center gap-3 pt-4 border-t border-ocean-50">
+                      <div className="w-10 h-10 rounded-full gradient-ocean flex items-center justify-center
+                                      text-white text-sm font-bold font-display flex-shrink-0">
+                        {t.avatar}
+                      </div>
+                      <div>
+                        <div className="font-semibold text-ocean-900 text-sm">{t.name}</div>
+                        <div className="text-ocean-400 text-xs">{t.role}</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Carousel Controls */}
+          <div className="flex items-center justify-between mt-6 gap-4">
+            <button
+              onClick={handlePrev}
+              className="flex-1 flex items-center justify-center gap-2 py-2.5 rounded-lg
+                         bg-ocean-100 hover:bg-ocean-200 text-ocean-700 font-medium text-sm
+                         transition-colors touch-target"
+              aria-label="Testimoni sebelumnya"
+            >
+              <ChevronLeft className="w-4 h-4" />
+              Sebelumnya
+            </button>
+
+            <div className="flex gap-1.5">
+              {testimonials.map((_, i) => (
+                <button
+                  key={i}
+                  onClick={() => setCurrentSlide(i)}
+                  className={`h-2 rounded-full transition-all duration-300 ${
+                    i === currentSlide
+                      ? 'w-6 bg-ocean-600'
+                      : 'w-2 bg-ocean-300 hover:bg-ocean-400'
+                  }`}
+                  aria-label={`Testimoni ${i + 1}`}
+                />
+              ))}
+            </div>
+
+            <button
+              onClick={handleNext}
+              className="flex-1 flex items-center justify-center gap-2 py-2.5 rounded-lg
+                         bg-ocean-100 hover:bg-ocean-200 text-ocean-700 font-medium text-sm
+                         transition-colors touch-target"
+              aria-label="Testimoni selanjutnya"
+            >
+              Selanjutnya
+              <ChevronRight className="w-4 h-4" />
+            </button>
+          </div>
+
+          {/* Slide counter */}
+          <div className="text-center mt-4 text-sm text-ocean-600">
+            {currentSlide + 1} / {testimonials.length}
+          </div>
+        </div>
+
+        {/* Desktop Grid */}
+        <div className="hidden md:grid md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
           {testimonials.map((t, i) => (
             <div key={i} className="card p-4 md:p-7 animate-fade-up" style={{ animationDelay: `${i * 0.1}s` }}>
               {/* Stars */}
